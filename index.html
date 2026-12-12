@@ -313,7 +313,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
   const el = (id) => document.getElementById(id);
   let store = JSON.parse(el("data").textContent);
 
-  // เติมโครงสร้างพื้นฐานให้ครบถ้วน
   function normalizeStore(data) {
     data.boxes = data.boxes || [];
     while (data.boxes.length < 4) data.boxes.push({ t: "", d: "", img: "", show: true });
@@ -334,7 +333,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
   }
   store = normalizeStore(store);
 
-  // สถานะหน้าเว็บ
   let activeCat = "hay";
   let searchQuery = "";
   let cart = {};
@@ -362,7 +360,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     "ไดนาไมต์": "🧨", "TNT": "💣", "พลั่ว": "⛏️"
   };
 
-  // ขั้นตอนคิวออเดอร์
   const GAME_STEPS = [
     { s: 1, icon: "🧸", label: "รับออเดอร์แล้ว" },
     { s: 2, icon: "💗", label: "ตรวจยอดโอนแล้ว" },
@@ -471,7 +468,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
   }
 
   function getVisibleCats() {
-    // กรองหมวดหมู่ที่เปิดแสดง และไม่เอา tarot หรือ game
     return store.cats.filter(c =>
       c.show !== false &&
       c.k !== "tarot" &&
@@ -484,7 +480,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     return `<svg class="ph ${cls}" viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 0H3V1H4V0H6V1H7V3H6V4H5V5H4V6H3V5H2V4H1V3H0V1H1Z"/></svg>`;
   }
 
-  // สร้างโครงสร้างหลักของหน้าเว็บ
   function buildShell() {
     const chickColors = { X: "#6F4E37", Y: "#FBE08A", K: "#6F4E37", B: "#F0A58F", P: "#F58FA5", C: "#FFB3BE" };
     const chickMap = ["..XXXXX..", ".XYYYYYX.", "XYYYYYYYX", "XYYKYKYYX", "XCYYBYYCX", "XYYYYYYYX", ".XYYYYYX.", ".XPPXPPX.", "..BB.BB.."];
@@ -836,9 +831,26 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     } else if (catKey === "credit") {
       const cr = store.credit;
       const imgs = (cr.imgs || []).filter(x => x.show !== false && safeUrl(x.img));
+      const chatsList = (cr.chats || []).filter(x => x.show !== false);
       html += (cr.t ? `<p class="sub pre">${esc(cr.t)}</p>` : "") +
               `<div class="gal">${imgs.length ? imgs.map(x => `<img src="${esc(safeUrl(x.img))}" alt="">`).join("") : '<div class="ph">✦</div>'}</div>` +
-              `<div style="margin-top:14px">${filterList(cr.chats, (c, i) => `<div class="bub${i % 2 ? " r" : ""}"><b>${esc(c.n)}</b><span class="pre">${esc(c.t)}</span></div>`)}</div>`;
+              `<div class="step" style="margin-top:16px;background:linear-gradient(180deg,var(--chif) 0,var(--card) 45%)">
+                <strong style="font-size:15.5px">💌 ลงชื่อฝากเครดิต & คอมเมนต์ให้ร้าน</strong>
+                <p class="sub" style="margin:2px 0 10px;font-size:12.5px">แวะมาลงชื่อหรือฝากข้อความน่ารักๆ ให้กำลังใจร้าน Variara ได้เลยนะคะ</p>
+                <input class="inp" id="credNameInp" maxlength="40" placeholder="ชื่อของคุณ / ชื่อฟาร์ม *">
+                <textarea class="inp" id="credTextInp" maxlength="400" placeholder="เขียนคอมเมนต์หรือฝากเครดิตให้ร้าน *" style="margin:8px 0"></textarea>
+                <button class="btn" id="btnSendCredit">✨ ส่งคอมเมนต์ลงหน้าเครดิต</button>
+              </div>` +
+              `<div style="margin-top:14px">${
+                chatsList.length
+                  ? chatsList.slice().reverse().map((c, i) => `
+                      <div class="bub${i % 2 ? " r" : ""}">
+                        <b>${esc(c.n)}${c.ts ? " · " + esc(c.ts) : ""}</b>
+                        <span class="pre">${esc(c.t)}</span>
+                      </div>
+                    `).join("")
+                  : '<div class="empty">ยังไม่มีคอมเมนต์ เป็นคนแรกที่ลงชื่อได้เลยค่ะ ✨</div>'
+              }</div>`;
     } else {
       html += renderPaymentAccounts() || '<div class="empty">ยังไม่มีข้อมูล</div>';
     }
@@ -905,7 +917,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     ).join("");
   }
 
-  // สร้างและส่งออเดอร์ใหม่ขึ้น Firebase (ถ้าพร้อมใช้งาน)
   async function pushNewOrder(orderObj) {
     orderObj._local = true;
     store.orders.push(orderObj);
@@ -914,12 +925,10 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     }
   }
 
-  // เริ่มต้นทำงาน
   buildShell();
   renderHeaderAndBoxes();
   updateCartUI();
 
-  // ซ่อนหน้า Loading
   const loader = document.createElement("div");
   loader.className = "ld";
   loader.innerHTML = `<svg class="ldBow" viewBox="0 0 64 40" fill="none"><path d="M32 20C22 6 8 8 10 20c2 12 16 12 22 0Zm0 0c10-14 24-12 22 0-2 12-16 12-22 0Z"/><circle cx="32" cy="20" r="4.5"/></svg><div class="ldName serif">${esc(store.name)}</div><p>กำลังเปิดร้าน Variara...</p>`;
@@ -929,7 +938,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     setTimeout(() => loader.remove(), 450);
   }, 550);
 
-  // เอฟเฟกต์ประกายดาวเวลาคลิก
   document.addEventListener("pointerdown", (e) => {
     for (let i = 0; i < 6; i++) {
       const sp = document.createElement("span");
@@ -943,7 +951,6 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
     }
   });
 
-  // Event Listeners
   el("q").oninput = function () {
     searchQuery = this.value.trim().toLowerCase();
     renderCategory(activeCat);
@@ -1016,6 +1023,45 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
   };
 
   document.addEventListener("click", async (e) => {
+    // ปุ่มส่งคอมเมนต์ลงชื่อหน้าเครดิต
+    if (e.target && e.target.id === "btnSendCredit") {
+      const btn = e.target;
+      const nameInp = el("credNameInp");
+      const textInp = el("credTextInp");
+      const nameVal = nameInp ? nameInp.value.trim() : "";
+      const textVal = textInp ? textInp.value.trim() : "";
+      if (!nameVal) {
+        showToast("กรุณากรอกชื่อของคุณก่อนนะคะ");
+        if (nameInp) nameInp.focus();
+        return;
+      }
+      if (!textVal) {
+        showToast("กรุณาเขียนข้อความคอมเมนต์ก่อนนะคะ");
+        if (textInp) textInp.focus();
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "⏳ กำลังส่ง...";
+      const dateStr = new Date().toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "2-digit" });
+      const newChat = {
+        id: "c_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        n: nameVal.slice(0, 40),
+        t: textVal.slice(0, 400),
+        ts: dateStr,
+        show: true,
+        _local: true
+      };
+      store.credit.chats = store.credit.chats || [];
+      store.credit.chats.push(newChat);
+      if (window.__fbSaveCredit) {
+        await window.__fbSaveCredit(newChat);
+      }
+      playTone("coin");
+      showToast("💌 ขอบคุณสำหรับเครดิตและคอมเมนต์นะคะ!");
+      renderCategory("credit");
+      return;
+    }
+
     const target = e.target.closest("[data-c],[data-b],[data-ci],[data-q],[data-a],[data-cp],[data-cpt],[data-w],[data-weborder],[data-st],[data-tkact],[data-tkcode],[data-tkfilter]");
     if (!target) return;
     const ds = target.dataset;
@@ -1156,12 +1202,13 @@ footer::before{content:"";position:absolute;left:0;right:0;top:-8px;height:8px;b
   el("detail").onclick = function (e) { if (e.target === this) this.classList.remove("open"); };
   el("cartOv").onclick = function (e) { if (e.target === this) this.classList.remove("open"); };
 
-  // ฟังก์ชันรับข้อมูลอัปเดตเรียลไทม์จาก Firebase
   window.__vApply = function (remoteData) {
     try {
-      const localUnsynced = (store.orders || []).filter(o => o._local && !(remoteData.orders || []).some(r => r.code === o.code));
+      const localUnsyncedOrders = (store.orders || []).filter(o => o._local && !(remoteData.orders || []).some(r => r.code === o.code));
+      const localUnsyncedChats = ((store.credit && store.credit.chats) || []).filter(c => c._local && !((remoteData.credit && remoteData.credit.chats) || []).some(r => r.id && r.id === c.id));
       store = normalizeStore(remoteData);
-      store.orders = store.orders.concat(localUnsynced);
+      store.orders = store.orders.concat(localUnsyncedOrders);
+      store.credit.chats = store.credit.chats.concat(localUnsyncedChats);
       renderHeaderAndBoxes();
       updateCartUI();
     } catch (err) {
@@ -1191,7 +1238,6 @@ try {
   const db = getFirestore(app);
   const shopDocRef = doc(db, "shop", "data");
 
-  // ฟังการเปลี่ยนแปลงข้อมูลร้านแบบเรียลไทม์จากหลังร้าน
   onSnapshot(shopDocRef, (snap) => {
     const dot = document.getElementById("fbStatusDot");
     const txt = document.getElementById("fbStatusTxt");
@@ -1210,7 +1256,6 @@ try {
     if (txt) txt.textContent = "โหมดออฟไลน์ (กำลังใช้ข้อมูลในเครื่อง)";
   });
 
-  // ฟังก์ชันส่งออเดอร์ใหม่จากลูกค้าขึ้น Firebase อัตโนมัติ
   window.__fbSaveOrder = async function (newOrder) {
     try {
       const snap = await getDoc(shopDocRef);
@@ -1232,6 +1277,32 @@ try {
       }, { merge: true });
     } catch (e) {
       console.warn("ไม่สามารถบันทึกออเดอร์ขึ้น Firebase ได้โดยตรง:", e);
+    }
+  };
+
+  window.__fbSaveCredit = async function (newChat) {
+    try {
+      const snap = await getDoc(shopDocRef);
+      let currentData = snap.exists() && snap.data().json
+        ? JSON.parse(snap.data().json)
+        : JSON.parse(document.getElementById("data").textContent);
+
+      currentData.credit = currentData.credit || { t: "", imgs: [], chats: [] };
+      currentData.credit.chats = currentData.credit.chats || [];
+
+      const cleanChat = Object.assign({}, newChat);
+      delete cleanChat._local;
+
+      if (!currentData.credit.chats.some(c => c.id && c.id === cleanChat.id)) {
+        currentData.credit.chats.push(cleanChat);
+      }
+
+      await setDoc(shopDocRef, {
+        json: JSON.stringify(currentData),
+        updatedAt: Date.now()
+      }, { merge: true });
+    } catch (e) {
+      console.warn("ไม่สามารถบันทึกคอมเมนต์เครดิตขึ้น Firebase ได้โดยตรง:", e);
     }
   };
 } catch (e) {
